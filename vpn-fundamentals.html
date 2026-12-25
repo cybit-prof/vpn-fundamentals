@@ -1,0 +1,522 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<!--
+VPN fundamentals created by Stan Pieklo and Claude AI Sonet 5.5 on 12/14/26;
+updated 12/24/26 to add light/dark mode, add L2TP/PPTP, and explain IPSec; 
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPN Fundamentals</title>
+<meta name="claude:search" content="An interactive VPN fundamentals course on one page. Follow a packet with the VPN on and off, read lessons on VPN types, tunneling and encryption, WireGuard, OpenVPN, IPsec, L2TP and PPTP, full and split tunnels. Take a fifteen-question practice quiz, then build working WireGuard and OpenVPN server and client configs with setup commands. Like a networking study lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f5;--surface:#fff;--ink:#14231f;--mute:#557068;--line:#c9d7d2;--tun:#0b7a63;--tunbg:#d7f0e8;--bad:#b4402b;--badbg:#f7dfd9;--code:#10201c;--codeink:#c8f0e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0e1626;--surface:#121b2e;--ink:#e4e8f0;--mute:#9eaabf;--line:#26324a;--tun:#5ccf9f;--tunbg:#14392f;--bad:#ff9a84;--badbg:#3a2228;--code:#0a111f;--codeink:#c8f0e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--surface:#121b2e;--ink:#e4e8f0;--mute:#9eaabf;--line:#26324a;--tun:#5ccf9f;--tunbg:#14392f;--bad:#ff9a84;--badbg:#3a2228;--code:#0a111f;--codeink:#c8f0e2}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 20px 60px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05}
+button,label,.ui{font-family:Inter,system-ui,sans-serif}
+h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px}h3{font-size:20px;margin:18px 0 6px}
+.tunnel h2,#dlg h2,#ov2 h2{font-size:24px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:60ch}
+header.band{background:#14213d;color:#fff}
+header.band .hw{max-width:1240px;margin:0 auto;padding:34px 20px 26px}
+header.band h1{margin:0;font-size:clamp(34px,5.5vw,52px);color:#fff}
+header.band p{margin:10px 0 0;max-width:64ch;color:#d5dcea}
+.topnav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.topnav .hw{max-width:1240px;margin:0 auto;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tabs{display:flex;gap:8px;flex-wrap:wrap}
+.topnav button{min-height:40px;padding:0 14px;border-radius:8px;border:2px solid transparent;background:none;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.topnav button:hover{background:var(--tunbg)}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.topnav .home{border-color:var(--tun);color:var(--tun);margin-right:6px}
+.topnav .home:hover{background:var(--tun);color:var(--bg)}
+.topnav .themeb{margin-left:auto;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.topnav .themeb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.topnav .danger{border-color:var(--bad);color:var(--bad)}
+.topnav .danger:hover{background:var(--badbg)}
+@media(max-width:900px){.topnav{position:static}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tun);outline-offset:2px}
+section[hidden]{display:none}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#ov[hidden]{display:none}
+#ov2[hidden]{display:none!important}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+#dlg{background:var(--surface);color:var(--ink);border:2px solid var(--bad);border-radius:10px;max-width:420px;width:100%;padding:18px}
+#dlg h2{color:var(--bad);margin-top:0}
+#dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.tunnel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+.path{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;align-items:center;text-align:center;font:600 13px Inter,system-ui,sans-serif;margin:14px 0}
+.node{border:2px solid var(--line);border-radius:8px;padding:10px 4px;background:var(--bg)}
+.pipe{height:16px;background:var(--line);position:relative;transition:background .3s}
+.pipe.enc{background:var(--tun)}
+.pipe.enc::after{content:"";position:absolute;inset:3px 0;background:repeating-linear-gradient(90deg,var(--tunbg) 0 6px,transparent 6px 12px)}
+.path{grid-template-columns:auto 1fr auto 1fr auto 1fr auto}
+.sw{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.btn{font-size:15px;border:2px solid var(--tun);background:var(--tun);color:var(--bg);border-radius:6px;padding:8px 16px;cursor:pointer;font-weight:700}
+.btn.alt{background:none;color:var(--tun)}
+.seen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:8px;padding:10px 12px;font-size:14px}
+.box b{display:block;font-family:Inter,system-ui,sans-serif}
+.ok{background:var(--tunbg)}.no{background:var(--badbg)}
+.lessons details{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:2px 14px}
+.lessons ol,.lessons ul{padding-left:1.3em}.lessons li{margin-bottom:6px}.lessons h3{font-size:17px}
+.lessons summary{cursor:pointer;font:700 17px Inter,system-ui,sans-serif;padding:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:left;background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--tun)}
+.opt.right{background:var(--tunbg);border-color:var(--tun)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.why{font-size:14px;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.grid,.seen{grid-template-columns:1fr}.path{font-size:11px}}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:10px}
+input,select{display:block;width:100%;font:15px ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);margin-top:3px}
+pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:6px 0 10px;white-space:pre}
+.bsw{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.warn{font-size:14px;color:var(--bad);min-height:20px}
+.tag{font:13px Inter,system-ui,sans-serif;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band"><div class="hw">
+<h1>VPN Fundamentals</h1>
+<p>Learn how VPNs work and how the main types and protocols compare, test yourself with a practice quiz, then build working WireGuard and OpenVPN configs.</p>
+</div></header>
+<nav class="topnav" aria-label="Sections"><div class="hw">
+<button class="home" id="homeBtn">← Home</button>
+<div id="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="learn">Learn</button>
+<button role="tab" aria-selected="false" data-t="practice">Practice</button>
+<button role="tab" aria-selected="false" data-t="build">Build</button>
+</div>
+<button class="themeb" id="themeBtn" aria-pressed="false">☾ Dark mode</button>
+<button class="danger" id="resetAll">Reset page</button>
+</div></nav>
+<main>
+<div id="ov" hidden>
+<div id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dt" aria-describedby="dd">
+<h2 id="dt">Reset everything?</h2>
+<p id="dd">This clears your quiz answers and score, empties the Build form and generated keys, and returns you to the first lesson. Generated private keys cannot be recovered afterward, so copy anything you need first.</p>
+<div class="row"><button class="btn alt" id="noReset">Keep my work</button><button class="btn danger" id="yesReset">Reset page</button></div>
+</div>
+</div>
+<div id="ov2" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50">
+<div class="dlg2" role="alertdialog" aria-modal="true" aria-labelledby="ht" aria-describedby="hd" style="background:var(--surface);color:var(--ink);border:2px solid var(--tun);border-radius:10px;max-width:420px;width:100%;padding:18px">
+<h2 id="ht" style="margin-top:0">Leave VPN Fundamentals?</h2>
+<p id="hd">You are about to open cybit-prof.github.io in a new tab. Your quiz answers and generated keys stay in this tab, but they are lost if you close it or reload the page.</p>
+<div class="row" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn alt" id="stayBtn">Stay here</button><a class="btn" id="goHome" href="https://cybit-prof.github.io" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Go to home page</a></div>
+</div>
+</div>
+
+<section id="learn">
+<div class="tunnel">
+<h2>Follow one packet</h2>
+<p class="sub" style="margin-bottom:6px">You are on café Wi‑Fi, opening a bank site. Switch the VPN on and compare what the café network can see.</p>
+<div class="sw"><button class="btn" id="vpnbtn" aria-pressed="false">Turn VPN on</button><span class="tag" id="vpnstate">VPN off</span></div>
+<div class="path" aria-hidden="true">
+<div class="node">You</div><div class="pipe" id="p1"></div><div class="node">Café Wi‑Fi</div><div class="pipe" id="p2"></div><div class="node">VPN server</div><div class="pipe" id="p3"></div><div class="node">Bank</div>
+</div>
+<div class="seen">
+<div class="box" id="seenNet"></div>
+<div class="box" id="seenBank"></div>
+</div>
+</div>
+
+<div class="lessons">
+<details open><summary>1. What a VPN is</summary>
+<p>A virtual private network wraps your traffic in an encrypted envelope and sends it to another machine, the VPN server. That server unwraps it and forwards it on. Anyone between you and the server sees only an encrypted stream to one address.</p>
+<p>Two common jobs: <b>remote access</b> (reach a company or home network from anywhere) and <b>privacy on untrusted networks</b> (hide traffic from Wi‑Fi owners and your ISP).</p></details>
+<details><summary>2. Types of VPN connections</summary>
+<p>VPNs are grouped by <b>who connects to what</b>. The same protocol, such as WireGuard or IPsec, can power any of these.</p>
+<div class="wrap"><table><tr><th>Type</th><th>How it connects</th><th>Typical use</th></tr>
+<tr><td>Remote access (client-to-site)</td><td>One device runs a VPN client and joins a private network through a gateway</td><td>Working from home on the office network</td></tr>
+<tr><td>Site-to-site</td><td>Two routers or firewalls keep a permanent tunnel; users need no client software</td><td>Linking a branch office to headquarters</td></tr>
+<tr><td>Consumer privacy VPN</td><td>An app sends all traffic to a provider’s server, then out to the internet</td><td>Safer public Wi‑Fi, changing apparent location</td></tr>
+<tr><td>SSL/TLS or browser VPN</td><td>Runs over HTTPS (port 443), often through a web portal or lightweight client</td><td>Getting past strict firewalls, access to a few internal apps</td></tr>
+<tr><td>Mesh or overlay VPN</td><td>Devices connect directly to each other, with a coordination server for keys</td><td>Home lab, small teams, linking cloud servers</td></tr>
+<tr><td>Hub-and-spoke vs full mesh</td><td>Hub-and-spoke routes every site through a central point; full mesh links every site to every other</td><td>Hub: simpler to manage. Mesh: lower delay between sites</td></tr>
+<tr><td>Layer 3 vs layer 2</td><td>Layer 3 (routed) carries IP packets; layer 2 (bridged) carries Ethernet frames</td><td>Layer 3 covers most needs; layer 2 for legacy protocols that need one shared LAN</td></tr></table></div>
+<p>The Build tab creates a remote access setup: one server, one client. Add a second <code>[Peer]</code> block to the server and you have the start of a small hub-and-spoke network.</p></details>
+<details><summary>3. Tunneling and encryption</summary>
+<p>Tunneling means putting one packet inside another. Your original packet (say, to 10.0.0.5) is encrypted, then carried as the payload of a new UDP packet addressed to the VPN server. The server decrypts it and sends the inner packet onward.</p>
+<p>Encryption gives confidentiality, authentication proves who sent it, and integrity checks catch tampering. Modern VPNs use keys that are negotiated per session, so a stolen key does not expose old traffic (forward secrecy).</p></details>
+<details><summary>4. Protocols compared</summary>
+<div class="wrap"><table><tr><th>Protocol</th><th>Strengths</th><th>Watch for</th></tr>
+<tr><td>WireGuard</td><td>Tiny codebase, fast, modern crypto, simple config</td><td>Static peer IPs by design; needs extra care for privacy-focused providers</td></tr>
+<tr><td>OpenVPN</td><td>Mature, flexible, can run over TCP 443 to pass firewalls</td><td>Slower, larger and more complex config</td></tr>
+<tr><td>IPsec/IKEv2</td><td>Built into most operating systems, good on mobile roaming</td><td>Complex to set up, many options to get wrong</td></tr>
+<tr><td>L2TP/IPsec</td><td>Built into nearly every operating system and router; L2TP creates the tunnel and IPsec encrypts it</td><td>L2TP alone has no encryption. Wraps data twice, so it is slower. Uses UDP 500, 4500 and 1701, which NAT and firewalls often block. Legacy; IKEv2 or WireGuard is usually better</td></tr>
+<tr><td>PPTP</td><td>Oldest protocol, trivial to set up, very low overhead</td><td>Broken security: weak authentication and encryption can be cracked. Uses TCP 1723 plus GRE, which many networks block. Do not use it for anything private</td></tr></table></div>
+<p>Rule of thumb: pick WireGuard for new builds, IKEv2/IPsec for built-in phone and laptop clients, OpenVPN when you must get through a firewall, and treat L2TP/IPsec as legacy support. PPTP only appears for you to recognize and retire.</p></details>
+<details><summary>5. IPsec VPN explained</summary>
+<p>IPsec (Internet Protocol Security) is not one protocol but a suite of them that secures traffic at the network layer (layer 3). Because it protects the IP packets themselves, every application on top is covered without any changes. It is the long-time standard for site-to-site links between offices, and it is built into Windows, macOS, iOS, Android and most routers and firewalls.</p>
+<h3>The building blocks</h3>
+<div class="wrap"><table><tr><th>Component</th><th>What it does</th></tr>
+<tr><td>IKE / IKEv2 (UDP 500)</td><td>Internet Key Exchange. The two peers prove who they are, agree on algorithms and create shared keys. IKEv2 is the modern version: fewer messages, faster setup, and it survives switching between Wi‑Fi and mobile data.</td></tr>
+<tr><td>ESP (IP protocol 50)</td><td>Encapsulating Security Payload. Encrypts the data and adds integrity and authentication checks. This carries the real traffic in almost every IPsec VPN.</td></tr>
+<tr><td>AH (IP protocol 51)</td><td>Authentication Header. Proves a packet is genuine and unaltered but does not encrypt it, and it breaks when NAT rewrites addresses. Rarely used today.</td></tr>
+<tr><td>NAT-T (UDP 4500)</td><td>NAT traversal. Wraps ESP inside UDP so it can pass through home routers and other NAT devices.</td></tr>
+<tr><td>Security Association (SA)</td><td>A one-way agreement that holds the algorithms, keys and a label (the SPI) for one direction of traffic. A tunnel uses a pair, one for each direction.</td></tr></table></div>
+<h3>Two modes</h3>
+<div class="wrap"><table><tr><th>Mode</th><th>What is protected</th><th>Used for</th></tr>
+<tr><td>Tunnel mode</td><td>The whole original packet is encrypted and wrapped in a new IP packet addressed to the other gateway</td><td>VPNs, both site-to-site and remote access</td></tr>
+<tr><td>Transport mode</td><td>Only the payload is encrypted; the original IP header stays</td><td>Direct host-to-host links, and L2TP/IPsec, where L2TP supplies the tunnel</td></tr></table></div>
+<h3>How a tunnel comes up</h3>
+<ol>
+<li><b>Authenticate.</b> Each side proves its identity with a pre-shared key or, better, a digital certificate. Remote access setups often add a username and password through EAP.</li>
+<li><b>Agree on a proposal.</b> The peers choose matching settings: encryption (such as AES-256 or AES-GCM), integrity (SHA-2) and a Diffie-Hellman group. If the two lists don't overlap, the tunnel never forms.</li>
+<li><b>Exchange keys.</b> Diffie-Hellman lets both sides work out the same secret without ever sending it. Enable PFS (perfect forward secrecy) so each rekey uses a fresh exchange.</li>
+<li><b>Build the child SAs.</b> The peers create the ESP security associations and a traffic selector, a rule saying which networks use the tunnel, such as 10.1.0.0/16 to 10.2.0.0/16.</li>
+<li><b>Send protected traffic.</b> Matching packets are encrypted with ESP and sent to the peer, which decrypts them and delivers the originals. Keys are replaced on a timer, often hourly, without dropping the tunnel.</li>
+</ol>
+<p>Older IKEv1 splits this into Phase 1 (a protected control channel) and Phase 2 (the data tunnels). Many firewall menus still use those names.</p>
+<h3>Common ways it fails</h3>
+<ul>
+<li><b>Mismatched settings.</b> One wrong encryption, hash, DH group or lifetime value stops negotiation, so both sides must match.</li>
+<li><b>Blocked traffic.</b> Allow UDP 500, UDP 4500 and ESP (IP protocol 50) through every firewall in the path.</li>
+<li><b>Mismatched traffic selectors.</b> If one side says 10.1.0.0/16 and the other expects 10.1.0.0/24, the tunnel may come up but traffic will not flow.</li>
+<li><b>MTU problems.</b> ESP adds overhead, so large packets can be dropped. If some sites hang, lower the MSS (for example to 1350).</li>
+<li><b>Weak pre-shared keys.</b> A short, guessable key can be attacked offline. Use long random keys or certificates.</li>
+</ul>
+<p>Compared with WireGuard, IPsec is far more configurable and is supported by nearly all enterprise gear, but that flexibility means many more settings to get wrong.</p></details>
+<details><summary>6. Full tunnel vs split tunnel</summary>
+<p><b>Full tunnel</b> sends all traffic through the VPN (AllowedIPs = 0.0.0.0/0). <b>Split tunnel</b> sends only chosen networks, such as 10.0.0.0/24, and everything else goes out normally. Split is faster and lighter; full is safer on hostile networks.</p>
+<p>Also route DNS through the tunnel. A DNS leak, where lookups still go to your ISP, reveals the sites you visit even if the traffic itself is encrypted.</p></details>
+<details><summary>7. What a VPN does not do</summary>
+<p>It does not make you anonymous: the VPN operator can see your traffic metadata, and websites can still identify you by login, cookies, and browser fingerprint. It does not protect against malware or phishing. It does not make an unencrypted site safe past the VPN server. Trust shifts from the café and ISP to whoever runs the server.</p></details>
+</div>
+</section>
+
+<section id="practice" hidden>
+<h2>Check what you learned</h2>
+<p class="sub">Fifteen questions. Pick an answer to see the explanation.</p>
+<div id="quiz"></div>
+<div class="q" id="score" hidden></div>
+<button class="btn alt" id="reset">Restart quiz</button>
+</section>
+
+<section id="build" hidden>
+<h2 id="bh">Build a WireGuard tunnel</h2>
+<p class="sub">Pick a VPN type, then fill in the fields to generate a matching server and client config plus the commands to run. Everything is made in your browser and nothing is sent anywhere.</p>
+<div class="bsw" role="group" aria-label="VPN type to build"><button class="btn" id="bwBtn" aria-pressed="true">WireGuard</button><button class="btn alt" id="boBtn" aria-pressed="false">OpenVPN</button></div>
+<div id="bw">
+<div class="grid">
+<label>Server public address or hostname<input id="ep" value="vpn.example.com"></label>
+<label>Listen port (UDP)<input id="port" value="51820" inputmode="numeric"></label>
+<label>Tunnel network (CIDR)<input id="net" value="10.8.0.0/24"></label>
+<label>DNS inside tunnel<input id="dns" value="1.1.1.1"></label>
+<label>Routing mode<select id="mode"><option value="full">Full tunnel (all traffic)</option><option value="split">Split tunnel (only a LAN)</option></select></label>
+<label>Network to reach (split mode)<input id="lan" value="192.168.1.0/24"></label>
+<label>Server uplink interface<input id="nic" value="eth0"></label>
+<label>Keepalive seconds<input id="ka" value="25" inputmode="numeric"></label>
+</div>
+<div class="warn" id="warn" role="alert"></div>
+<button class="btn" id="gen">Generate configs and keys</button>
+<h3>Server: /etc/wireguard/wg0.conf</h3><pre id="srv">Press Generate.</pre>
+<h3>Client: wg0-client.conf</h3><pre id="cli">Press Generate.</pre>
+<h3>Commands</h3><pre id="cmd">Press Generate.</pre>
+<p class="tag">Private keys are random and ready to use. Public keys need Curve25519 math, so the commands show how to derive them with <code>wg pubkey</code> and paste them in the marked spots. Treat generated private keys as real secrets.</p>
+</div>
+<div id="bo" hidden>
+<div class="grid">
+<label>Server public address or hostname<input id="oep" value="vpn.example.com"></label>
+<label>Port<input id="oport" value="1194" inputmode="numeric"></label>
+<label>Protocol<select id="oproto"><option value="udp">UDP (faster, the default)</option><option value="tcp">TCP (use port 443 to pass strict firewalls)</option></select></label>
+<label>Tunnel network (CIDR)<input id="onet" value="10.9.0.0/24"></label>
+<label>DNS inside tunnel<input id="odns" value="1.1.1.1"></label>
+<label>Routing mode<select id="omode"><option value="full">Full tunnel (all traffic)</option><option value="split">Split tunnel (only a LAN)</option></select></label>
+<label>Network to reach (split mode)<input id="olan" value="192.168.1.0/24"></label>
+<label>Server uplink interface<input id="onic" value="eth0"></label>
+<label>Preferred data cipher<select id="ocipher"><option>AES-256-GCM</option><option>AES-128-GCM</option><option>CHACHA20-POLY1305</option></select></label>
+<label>Client name<input id="ocn" value="client1"></label>
+</div>
+<div class="warn" id="owarn" role="alert"></div>
+<button class="btn" id="ogen">Generate configs and commands</button>
+<h3>Server: /etc/openvpn/server/server.conf</h3><pre id="osrv">Press Generate.</pre>
+<h3 id="ocliH">Client: client1.ovpn</h3><pre id="ocli">Press Generate.</pre>
+<h3>Commands</h3><pre id="ocmd">Press Generate.</pre>
+<p class="tag">OpenVPN logs in with certificates, which cannot be made safely in a browser, so the commands create them with Easy-RSA. The <code>tls-crypt</code> key is random and made here. It hides and authenticates the first packets so scanners cannot probe the server. Treat it and every private key as secrets.</p>
+</div>
+</section>
+</main>
+<script>
+// Tabs
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['learn','practice','build'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.t);
+});
+// Packet demo
+let on=false;
+function draw(){
+  const g=id=>document.getElementById(id);
+  g('p1').className='pipe'+(on?' enc':'');g('p2').className='pipe'+(on?' enc':'');
+  g('vpnbtn').textContent=on?'Turn VPN off':'Turn VPN on';g('vpnbtn').setAttribute('aria-pressed',on);
+  g('vpnstate').textContent=on?'VPN on: tunnel to server':'VPN off';
+  g('seenNet').className='box '+(on?'ok':'no');
+  g('seenNet').innerHTML=on?'<b>Café Wi‑Fi sees</b>Encrypted UDP to vpn.example.com:51820. No site names, no content.'
+    :'<b>Café Wi‑Fi sees</b>Your DNS lookup for bank.example, the destination IP, and the site name in the TLS handshake.';
+  g('seenBank').className='box ok';
+  g('seenBank').innerHTML=on?'<b>The bank sees</b>The VPN server’s IP address, not the café’s or yours.'
+    :'<b>The bank sees</b>The café’s public IP address.';
+}
+document.getElementById('vpnbtn').onclick=()=>{on=!on;draw()};draw();
+// Quiz
+const Q=[
+["What does a VPN tunnel actually do to your packet?",["Deletes it","Encrypts it and wraps it inside another packet to the VPN server","Compresses it so it moves faster","Hides it from the VPN server"],1,"The original packet is encrypted and carried as the payload of a new packet addressed to the VPN server."],
+["You use a VPN on café Wi‑Fi. Who can still see your browsing activity?",["The café owner","Your ISP","The VPN operator","Nobody at all"],2,"The VPN operator terminates the tunnel, so they can see traffic metadata. The café and ISP see only encrypted traffic."],
+["Which AllowedIPs value on a client creates a full tunnel?",["10.8.0.0/24","192.168.1.0/24","0.0.0.0/0","127.0.0.1/32"],2,"0.0.0.0/0 matches every IPv4 address, so all traffic is routed through the tunnel. Add ::/0 for IPv6."],
+["Your VPN is on, but DNS queries still go to your ISP. What is this?",["Split tunneling","A DNS leak","Forward secrecy","Keepalive"],1,"A DNS leak exposes the domains you visit even though page traffic is encrypted. Set a DNS server inside the tunnel."],
+["Which protocol is known for a very small codebase and simple config?",["WireGuard","IPsec/IKEv2","PPTP","Telnet"],0,"WireGuard is only a few thousand lines of code, which makes it easier to audit."],
+["You need a VPN to work through a strict firewall that only allows port 443. Best fit?",["WireGuard on UDP 51820","OpenVPN over TCP 443","Plain HTTP","Telnet"],1,"OpenVPN can run over TCP 443 and blend in with HTTPS traffic."],
+["Why use PersistentKeepalive = 25 on a client behind NAT?",["It makes encryption stronger","It keeps the NAT mapping open so the server can reach the client","It speeds up downloads","It rotates the private key"],1,"NAT devices drop idle UDP mappings. A periodic packet keeps the path open."],
+["Does a VPN make you anonymous online?",["Yes, always","No, sites can still identify you by login, cookies and fingerprint","Only on mobile","Only with OpenVPN"],1,"A VPN hides your network location from observers on the path. It does not remove identifying signals in your browser or accounts."],
+["A company wants its branch office network permanently linked to headquarters, with no software on employee laptops. Which type fits?",["Remote access VPN","Site-to-site VPN","Consumer privacy VPN","Browser extension proxy"],1,"Site-to-site VPNs run between gateways, so everyone at the branch is covered without installing a client."],
+["Why is L2TP almost always paired with IPsec?",["L2TP creates the tunnel but has no encryption of its own","L2TP is faster than WireGuard on every device","L2TP only works when it runs over port 443","IPsec cannot form a tunnel without L2TP"],0,"L2TP only builds the tunnel. IPsec supplies the encryption and authentication, which is why the pair is called L2TP/IPsec."],
+["A colleague suggests PPTP for a new remote access VPN because it is easy to set up. What is the best response?",["Go ahead, it is the most secure legacy option","Avoid it, because its authentication and encryption are broken and can be cracked","Use it only on mobile devices","Use it only with split tunneling"],1,"PPTP is easy but insecure. Use WireGuard, IKEv2/IPsec or OpenVPN instead, and retire any PPTP links you find."],
+["In an IPsec VPN, which component encrypts the actual traffic?",["IKE, which negotiates keys on UDP 500","AH, which authenticates packets","ESP, which encrypts and authenticates data","NAT-T, which wraps traffic in UDP 4500"],2,"ESP (IP protocol 50) carries and encrypts the data. IKE only negotiates the keys, AH authenticates without encrypting, and NAT-T just helps ESP cross NAT devices."],
+["Why does PPTP often fail to connect through firewalls and NAT?",["It needs TCP 1723 plus the GRE protocol, which many firewalls and routers drop","It only runs over UDP 51820","It requires a certificate on every user device","It sends everything over port 80 in plain text"],0,"PPTP needs a TCP 1723 control connection plus GRE (IP protocol 47) for the data. GRE is not a normal TCP or UDP port, so many firewalls and home routers handle it badly."],
+["L2TP/IPsec normally runs IPsec in which mode, and why?",["Tunnel mode, because IPsec has to hide the gateway address","Transport mode, because L2TP already provides the tunnel","AH mode, because it needs no encryption","Aggressive mode, because it sets up faster"],1,"L2TP builds the tunnel, so IPsec only has to protect the L2TP packets in transport mode. A plain IPsec VPN with no L2TP uses tunnel mode instead."],
+["An IPsec tunnel shows as up, but no traffic flows. One side's traffic selector is 10.1.0.0/16 and the other side expects 10.1.0.0/24. What is the likely cause?",["The pre-shared key is wrong","The firewall is blocking UDP 500","The traffic selectors do not match","NAT traversal is turned off"],2,"A wrong key or a blocked UDP 500 would stop the tunnel from forming at all. When selectors disagree, the tunnel can come up but the traffic that should use it is not matched or accepted."]];
+let score=0,done=0;
+function renderQuiz(){
+  score=0;done=0;const root=document.getElementById('quiz');root.innerHTML='';document.getElementById('score').hidden=true;
+  Q.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<b class="ui">'+(i+1)+'. '+q[0]+'</b>';
+    const why=document.createElement('p');why.className='why';why.hidden=true;why.textContent=q[3];
+    const btns=q[1].map((t,j)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;
+      b.onclick=()=>{btns.forEach((x,k)=>{x.disabled=true;if(k===q[2])x.classList.add('right')});
+        if(j===q[2])score++;else b.classList.add('wrong');why.hidden=false;done++;
+        if(done===Q.length){const s=document.getElementById('score');s.hidden=false;
+          s.innerHTML='<b class="ui">Score: '+score+' of '+Q.length+'</b><br>'+(score>=12?'Strong. Head to Build and make a tunnel.':score>=9?'Solid. Revisit the lessons you missed, then try Build.':'Reread the lessons and try again.')}};
+      d.appendChild(b);return b});
+    d.appendChild(why);root.appendChild(d);
+  });
+}
+document.getElementById('reset').onclick=renderQuiz;renderQuiz();
+// Builder
+function key(){const a=new Uint8Array(32);crypto.getRandomValues(a);a[0]&=248;a[31]&=127;a[31]|=64;return btoa(String.fromCharCode(...a))}
+function ipv4(c){const m=c.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);if(!m)return null;const o=m.slice(1,5).map(Number),p=+m[5];if(o.some(x=>x>255)||p<8||p>30)return null;return{o,p}}
+document.getElementById('gen').onclick=()=>{
+  const v=id=>document.getElementById(id).value.trim(),w=document.getElementById('warn');
+  const n=ipv4(v('net'));const port=+v('port');
+  if(!n){w.textContent='Tunnel network must look like 10.8.0.0/24 (prefix between 8 and 30).';return}
+  if(!(port>0&&port<65536)){w.textContent='Port must be between 1 and 65535.';return}
+  if(v('mode')==='split'&&!ipv4(v('lan'))){w.textContent='Enter the network to reach as a CIDR, such as 192.168.1.0/24.';return}
+  w.textContent='';
+  const base=n.o.slice(0,3).join('.'),srvIp=base+'.1/'+n.p,cliIp=base+'.2/32';
+  const sk=key(),ck=key(),psk=(()=>{const a=new Uint8Array(32);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a))})();
+  const nic=v('nic'),allowed=v('mode')==='full'?'0.0.0.0/0, ::/0':v('lan')+', '+base+'.0/'+n.p;
+  document.getElementById('srv').textContent=
+`[Interface]
+Address = ${srvIp}
+ListenPort = ${port}
+PrivateKey = ${sk}
+PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -t nat -A POSTROUTING -o ${nic} -j MASQUERADE
+PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -t nat -D POSTROUTING -o ${nic} -j MASQUERADE
+
+[Peer]
+# client
+PublicKey = <client public key: wg pubkey < client.key>
+PresharedKey = ${psk}
+AllowedIPs = ${cliIp}`;
+  document.getElementById('cli').textContent=
+`[Interface]
+Address = ${cliIp}
+PrivateKey = ${ck}
+DNS = ${v('dns')}
+
+[Peer]
+# server
+PublicKey = <server public key: wg pubkey < server.key>
+PresharedKey = ${psk}
+Endpoint = ${v('ep')}:${port}
+AllowedIPs = ${allowed}
+PersistentKeepalive = ${v('ka')||25}`;
+  document.getElementById('cmd').textContent=
+`# On the server
+echo '${sk}' > server.key
+wg pubkey < server.key          # copy into the client file
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo cp wg0.conf /etc/wireguard/wg0.conf && sudo chmod 600 /etc/wireguard/wg0.conf
+sudo ufw allow ${port}/udp
+sudo wg-quick up wg0
+
+# On the client
+echo '${ck}' > client.key
+wg pubkey < client.key          # copy into the server file
+sudo wg-quick up wg0-client
+
+# Test
+sudo wg show                    # look for a recent "latest handshake"
+ping ${base}.1
+curl https://ifconfig.me        # full tunnel: shows the server’s IP`;
+};
+// OpenVPN builder
+const bwDiv=document.getElementById('bw'),boDiv=document.getElementById('bo'),bwBtn=document.getElementById('bwBtn'),boBtn=document.getElementById('boBtn');
+function pickBuild(which){const o=which==='ovpn';bwDiv.hidden=o;boDiv.hidden=!o;
+  bwBtn.className='btn'+(o?' alt':'');boBtn.className='btn'+(o?'':' alt');
+  bwBtn.setAttribute('aria-pressed',!o);boBtn.setAttribute('aria-pressed',o);
+  document.getElementById('bh').textContent=o?'Build an OpenVPN server':'Build a WireGuard tunnel'}
+bwBtn.onclick=()=>pickBuild('wg');boBtn.onclick=()=>pickBuild('ovpn');
+function maskBytes(p){const m=(0xFFFFFFFF<<(32-p))>>>0;return[m>>>24,(m>>>16)&255,(m>>>8)&255,m&255]}
+function netAddr(c){const m=maskBytes(c.p);return c.o.map((x,i)=>x&m[i]).join('.')}
+function staticKey(){const a=new Uint8Array(256);crypto.getRandomValues(a);
+  const h=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return '#\n# 2048 bit OpenVPN static key\n#\n-----BEGIN OpenVPN Static key V1-----\n'+h.match(/.{32}/g).join('\n')+'\n-----END OpenVPN Static key V1-----'}
+document.getElementById('ogen').onclick=()=>{
+  const v=id=>document.getElementById(id).value.trim(),w=document.getElementById('owarn');
+  const ep=v('oep'),port=+v('oport'),proto=v('oproto'),n=ipv4(v('onet')),dns=v('odns'),mode=v('omode'),lan=ipv4(v('olan')),nic=v('onic'),cn=v('ocn');
+  if(!/^[A-Za-z0-9.-]+$/.test(ep)){w.textContent='Server address can only contain letters, digits, dots and hyphens.';return}
+  if(!(port>0&&port<65536)){w.textContent='Port must be between 1 and 65535.';return}
+  if(!n||n.p>29){w.textContent='Tunnel network must look like 10.9.0.0/24 (prefix between 8 and 29).';return}
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(dns)||dns.split('.').some(x=>+x>255)){w.textContent='DNS must be an IPv4 address such as 1.1.1.1.';return}
+  if(mode==='split'&&!lan){w.textContent='Enter the network to reach as a CIDR, such as 192.168.1.0/24.';return}
+  if(!/^[A-Za-z0-9_-]{1,32}$/.test(cn)||cn==='server'){w.textContent='Client name: 1 to 32 letters, digits, hyphens or underscores, and not "server".';return}
+  if(!/^[A-Za-z0-9_.-]+$/.test(nic)){w.textContent='Uplink interface can only contain letters, digits, dots, hyphens and underscores.';return}
+  w.textContent='';
+  const na=netAddr(n),mask=maskBytes(n.p).join('.'),sel=v('ocipher');
+  const ciphers=[sel,...['AES-256-GCM','AES-128-GCM','CHACHA20-POLY1305'].filter(x=>x!==sel)].join(':');
+  const push=mode==='full'?'push "redirect-gateway def1 bypass-dhcp"':'push "route '+netAddr(lan)+' '+maskBytes(lan.p).join('.')+'"';
+  const tk=staticKey();
+  document.getElementById('osrv').textContent=
+`port ${port}
+proto ${proto}
+dev tun
+ca ca.crt
+cert server.crt
+key server.key
+dh none
+topology subnet
+server ${na} ${mask}
+${push}
+push "dhcp-option DNS ${dns}"
+keepalive 10 120
+tls-crypt tls-crypt.key
+tls-version-min 1.2
+data-ciphers ${ciphers}
+auth SHA256
+user nobody
+# Debian/Ubuntu group name; use "nobody" on Fedora/RHEL
+group nogroup
+persist-key
+persist-tun
+verb 3
+${proto==='udp'?'explicit-exit-notify 1':''}`.trim();
+  document.getElementById('ocliH').textContent='Client: '+cn+'.ovpn';
+  document.getElementById('ocli').textContent=
+`client
+dev tun
+proto ${proto}
+remote ${ep} ${port}
+resolv-retry infinite
+nobind
+persist-key
+persist-tun
+remote-cert-tls server
+data-ciphers ${ciphers}
+auth SHA256
+verb 3
+<ca>
+# replace this line with the contents of pki/ca.crt
+</ca>
+<cert>
+# replace this line with the contents of pki/issued/${cn}.crt
+</cert>
+<key>
+# replace this line with the contents of pki/private/${cn}.key
+</key>
+<tls-crypt>
+${tk}
+</tls-crypt>`;
+  document.getElementById('ocmd').textContent=
+`# 1. Install (Debian/Ubuntu)
+sudo apt update && sudo apt install -y openvpn easy-rsa
+
+# 2. Create a small certificate authority and the certificates
+make-cadir ~/openvpn-ca && cd ~/openvpn-ca
+./easyrsa init-pki
+./easyrsa --batch build-ca nopass
+./easyrsa --batch build-server-full server nopass
+./easyrsa --batch build-client-full ${cn} nopass
+
+# 3. Install the server files
+sudo cp pki/ca.crt pki/issued/server.crt pki/private/server.key /etc/openvpn/server/
+cat > tls-crypt.key <<'EOF'
+${tk}
+EOF
+sudo cp tls-crypt.key /etc/openvpn/server/
+# save the server config above as /etc/openvpn/server/server.conf
+
+# 4. Turn on routing and open the firewall
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo iptables -t nat -A POSTROUTING -s ${na}/${n.p} -o ${nic} -j MASQUERADE
+sudo ufw allow ${port}/${proto}
+
+# 5. Start the server
+sudo systemctl enable --now openvpn-server@server
+
+# 6. Print each file, then paste it into the matching block of ${cn}.ovpn
+cat pki/ca.crt
+cat pki/issued/${cn}.crt
+cat pki/private/${cn}.key
+
+# 7. Test
+sudo openvpn --config ${cn}.ovpn            # on the client
+sudo journalctl -u openvpn-server@server -n 20   # on the server
+ip addr show tun0
+curl https://ifconfig.me                    # full tunnel: shows the server's IP`;
+};
+// Theme toggle
+const root=document.documentElement,tb=document.getElementById('themeBtn');
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function isDark(){const t=root.getAttribute('data-theme');return t?t==='dark':mq.matches}
+function paintTheme(){const d=isDark();tb.textContent=d?'☀ Light mode':'☾ Dark mode';tb.setAttribute('aria-pressed',d)}
+try{const s=localStorage.getItem('vpnlab-theme');if(s)root.setAttribute('data-theme',s)}catch(e){}
+tb.onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('vpnlab-theme',n)}catch(e){}paintTheme()};
+if(mq.addEventListener)mq.addEventListener('change',paintTheme);
+paintTheme();
+// Home with warning
+const ov2=document.getElementById('ov2');
+function closeHome(){ov2.hidden=true;document.getElementById('homeBtn').focus()}
+document.getElementById('homeBtn').onclick=()=>{ov2.hidden=false;document.getElementById('stayBtn').focus()};
+document.getElementById('stayBtn').onclick=closeHome;
+document.getElementById('goHome').onclick=()=>{ov2.hidden=true};
+ov2.onclick=e=>{if(e.target===ov2)closeHome()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov2.hidden)closeHome()});
+// Reset with warning
+const ov=document.getElementById('ov');
+function closeDlg(){ov.hidden=true;document.getElementById('resetAll').focus()}
+document.getElementById('resetAll').onclick=()=>{ov.hidden=false;document.getElementById('noReset').focus()};
+document.getElementById('noReset').onclick=closeDlg;
+ov.onclick=e=>{if(e.target===ov)closeDlg()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeDlg()});
+document.getElementById('yesReset').onclick=()=>{
+  on=false;draw();renderQuiz();
+  document.querySelectorAll('#build input').forEach(i=>i.value=i.defaultValue);
+  document.querySelectorAll('#build select').forEach(x=>x.selectedIndex=0);
+  ['srv','cli','cmd','osrv','ocli','ocmd'].forEach(id=>document.getElementById(id).textContent='Press Generate.');
+  document.getElementById('warn').textContent='';document.getElementById('owarn').textContent='';
+  document.getElementById('ocliH').textContent='Client: client1.ovpn';
+  pickBuild('wg');
+  document.querySelectorAll('.lessons details').forEach((d,i)=>d.open=i===0);
+  document.querySelector('#tabs button[data-t="learn"]').click();
+  ov.hidden=true;window.scrollTo(0,0);
+};
+</script>
+</body>
+</html>
+
+</body></html>
